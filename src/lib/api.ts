@@ -292,6 +292,18 @@ export async function countSectorResidents(sectorId: string): Promise<number> {
   return res.count ?? 0
 }
 
+/** Operador. Vecinos y brigadistas del sector, para ver quién falta por reportarse. */
+export async function listSectorResidents(sectorId: string): Promise<Profile[]> {
+  return must(
+    await supabase
+      .from('profiles')
+      .select('*')
+      .eq('sector_id', sectorId)
+      .in('role', ['vecino', 'brigadista'])
+      .order('display_name'),
+  ) as Profile[]
+}
+
 // ---------------------------------------------------------------------------
 // Brigada
 // ---------------------------------------------------------------------------
@@ -341,7 +353,7 @@ export function buildEcu911Sheet(report: Report, sector: Sector): string {
       : 'Coordenadas: no disponibles'
   const lines = [
     'FICHA ECOFÉNIX RED PARA ECU 911',
-    `Tipo: ${KIND_LABEL[report.kind]} (verificado por la comunidad)`,
+    `Tipo: ${KIND_LABEL[report.kind]} (${report.status === 'pendiente' ? 'sin verificar todavía' : 'verificado por la comunidad'})`,
     `Sector: ${sector.name}, Quito`,
     where,
     report.address_ref ? `Referencia: ${report.address_ref}` : null,

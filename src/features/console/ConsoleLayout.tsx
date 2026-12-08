@@ -1,6 +1,11 @@
-import { Outlet } from 'react-router'
+import { Navigate, Outlet } from 'react-router'
+import { useSession } from '../../lib/session'
+import { Spinner } from '../../ui'
 
-// STUB de la Fase 0. Dueño: Claude. Debe exigir sesión de operador y mandar a /consola/login si no la hay.
+/** Solo operadores. Sin sesión de operador, manda al login. */
 export default function ConsoleLayout() {
+  const { loading, profile } = useSession()
+  if (loading) return <Spinner />
+  if (profile?.role !== 'operador') return <Navigate to="/consola/login" replace />
   return <Outlet />
 }
