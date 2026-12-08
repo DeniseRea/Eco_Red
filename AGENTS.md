@@ -19,7 +19,7 @@ No edites carpetas de otro dueño. Si necesitas algo de ellas (una función de `
 ## Reglas de código
 
 - Todo acceso a datos pasa por `src/lib/api.ts`. Nunca importes `supabase` en un componente.
-- Tipos de dominio, estados, etiquetas y textos del protocolo vienen de `src/lib/types.ts`. No los dupliques.
+- Tipos de dominio, estados y etiquetas vienen de `src/lib/types.ts`. Protocolos, mensajes de alerta y microcopy vienen de `src/lib/content.ts` (versión legible: `docs/CONTENIDO.md`). No los dupliques ni escribas textos sueltos en componentes.
 - Usa los componentes de `src/ui/` antes de crear otros. Si falta uno genérico, va en `src/ui/`, no en una feature.
 - Colores solo con los tokens de `DESIGN.md` (`bg-brand-700`, `text-danger-600`…). Nada de hex en componentes.
 - Textos de interfaz en español; código, nombres de tablas y variables en inglés.
