@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+
+/* Tokens del sistema de diseño (docs/DESIGN.md). Usar solo estas clases de color. */
+@theme {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-brand-50: #f0fdf4;
+  --color-brand-600: #166534;
+  --color-brand-700: #14532d;
+  --color-ember-500: #ea580c;
+
+  --color-danger-50: #fef2f2;
+  --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
+  --color-warn-50: #fffbeb;
+  --color-warn-500: #d97706;
+  --color-warn-700: #b45309;
+  --color-ok-50: #f0fdf4;
+  --color-ok-600: #16a34a;
+  --color-ok-700: #15803d;
+  --color-info-50: #eff6ff;
+  --color-info-600: #2563eb;
+  --color-info-700: #1d4ed8;
+
+  --color-ink: #111827;
+  --color-muted: #4b5563;
+  --color-line: #e5e7eb;
+  --color-surface: #ffffff;
+  --color-canvas: #f9fafb;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-canvas text-ink font-sans antialiased;
+}
+
+/* Las capas de Leaflet no deben tapar diálogos ni cabeceras fijas. */
+.leaflet-container {
+  z-index: 0;
+  font: inherit;
+}

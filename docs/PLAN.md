@@ -64,7 +64,7 @@ ecofenix-red/
 ├─ AGENTS.md / CLAUDE.md        reglas para los agentes
 ├─ docs/PLAN.md, docs/DESIGN.md
 ├─ supabase/
-│  ├─ config.toml
+│  ├─ config.jsonc
 │  ├─ migrations/               esquema, RLS, RPC (dueño: Claude)
 │  └─ seed.sql                  sector piloto + operador demo
 ├─ public/                      íconos PWA, sonido de alerta
@@ -72,20 +72,20 @@ ecofenix-red/
    ├─ main.tsx, router.tsx, index.css
    ├─ lib/                      (dueño: Claude)
    │  ├─ supabase.ts            cliente
-   │  ├─ database.types.ts      generado con `supabase gen types`
+   │  ├─ database.types.ts      (opcional) generado con `npm run db:types`
    │  ├─ types.ts               tipos de dominio y constantes de estados
    │  ├─ api.ts                 TODAS las llamadas a datos
    │  ├─ geo.ts                 haversine, formato de coordenadas
-   │  └─ session.tsx            contexto de sesión + perfil
+   │  └─ session.tsx            contexto de sesión + perfil (useSession)
    ├─ ui/                       sistema de diseño (dueño: Claude en Fase 0, luego compartido por PR)
-   ├─ data/sectores/            GeoJSON del sector piloto
+   ├─ data/sectors.ts           capas fijas del sector piloto
    ├─ features/citizen/         PWA vecino + brigadista (dueño: Codex)
    └─ features/console/         consola (dueño: Claude)
 ```
 
 ## 5. Modelo de datos (contrato)
 
-Implementado en `supabase/migrations/0001_init.sql`. Nombres en inglés en la base, textos en español en la interfaz.
+Implementado en `supabase/migrations/20261208000000_init.sql`. Nombres en inglés en la base, textos en español en la interfaz.
 
 | Tabla | Columnas clave |
 | --- | --- |
@@ -140,6 +140,7 @@ saveMyProfile(input: ProfileInput): Promise<Profile>
 listSectors(): Promise<Sector[]>
 getSector(id: string): Promise<Sector>
 setSectorRisk(id: string, level: RiskLevel): Promise<void>           // operador
+subscribeSector(id: string, onChange: (s: Sector) => void): Unsubscribe   // riesgo del día en vivo
 
 // reportes
 createReport(input: NewReport): Promise<Report>                       // sube la foto si viene
@@ -153,7 +154,9 @@ subscribeReports(onChange: (r: Report) => void): Unsubscribe           // operad
 // alertas
 confirmAndAlert(reportId: string, input: { severity: Severity; message: string }): Promise<Alert>
 closeAlert(alertId: string): Promise<void>
+getAlert(id: string): Promise<Alert>
 getActiveAlert(sectorId: string): Promise<Alert | null>
+listActiveAlerts(): Promise<Alert[]>                                   // operador
 subscribeSectorAlerts(sectorId: string, onChange: (a: Alert) => void): Unsubscribe
 
 // estoy a salvo
@@ -186,6 +189,7 @@ buildEcu911Sheet(report: Report, sector: Sector): string               // texto 
 | `/consola/login` | Email y contraseña | Claude |
 | `/consola` | Barra lateral + mapa de reportes + bandeja en vivo, filtros emergencia / preventivo | Claude |
 | `/consola/reportes/:id` | Detalle, foto, acciones de estado, "Confirmar y alertar", ficha 911 | Claude |
+| `/consola/alertas` | Alertas activas y recientes | Claude |
 | `/consola/alertas/:id` | Panel de alerta: a salvo / necesitan ayuda / faltan, visitas de brigada, cerrar alerta | Claude |
 
 La escucha global de alertas en la PWA (`useSectorAlert` en `features/citizen/`) redirige a `/app/alerta/:id` cuando llega una alerta nueva, desde cualquier pantalla de `/app`.
@@ -196,12 +200,12 @@ Horas aproximadas. "Listo" significa que pasa `typecheck`, `lint` y `build`, y s
 
 ### Fase 0: bases (Claude, unas 2 horas, hoy). Bloquea a todos.
 
-- [ ] Scaffold Vite + TS + Tailwind v4 + router + react-leaflet + vite-plugin-pwa, scripts `typecheck` / `lint` / `build`.
-- [ ] `supabase init`, migración `0001_init.sql` (tablas, triggers, RLS, RPC, realtime, bucket), `seed.sql` con La Vicentina.
-- [ ] `src/lib/*` completo con las firmas de la sección 6.
-- [ ] `src/ui/*`: tokens y componentes base de `DESIGN.md`.
-- [ ] `src/router.tsx` con todas las rutas apuntando a páginas vacías (stubs) para que cada uno solo llene las suyas.
-- [ ] GeoJSON del sector piloto: polígono aproximado, quebrada, punto de encuentro y una ruta.
+- [x] Scaffold Vite + TS + Tailwind v4 + router + react-leaflet + vite-plugin-pwa, scripts `typecheck` / `lint` / `build`.
+- [x] `supabase init`, migración `20261208000000_init.sql` (tablas, triggers, RLS, RPC, realtime, bucket), `seed.sql` con La Vicentina.
+- [x] `src/lib/*` completo con las firmas de la sección 6.
+- [x] `src/ui/*`: tokens y componentes base de `DESIGN.md`.
+- [x] `src/router.tsx` con todas las rutas apuntando a páginas vacías (stubs) para que cada uno solo llene las suyas.
+- [x] Capas del sector piloto en `src/data/sectors.ts`: contorno aproximado, quebrada, punto de encuentro y una ruta (coordenadas aproximadas, a reemplazar con el mapeo real).
 - [ ] Cuando Christopher tenga el proyecto Supabase: `supabase link`, `supabase db push`, `.env.local`, `gen types`.
 
 Mientras tanto, **Codex** puede preparar sus pantallas con datos falsos detrás de las mismas firmas (sin crear otro cliente de datos), y conectarlas cuando la Fase 0 esté en `main`.
@@ -235,5 +239,5 @@ Criterio: el guion del demo de la sección 1 funciona de punta a punta.
 
 - `main` siempre funciona. Cada tarea en su rama (`claude/…`, `codex/…`), PR pequeño, merge cuando pasa los tres checks.
 - Cada agente toca **solo sus carpetas** (sección 4). Para cambiar `src/lib/`, `src/ui/`, `supabase/` o `router.tsx`, quien no es dueño lo pide o abre un PR solo con ese cambio y lo avisa.
-- Las migraciones nuevas van en archivos nuevos (`0002_…sql`); nunca se edita una migración ya aplicada.
+- Las migraciones nuevas van en archivos nuevos (nuevo timestamp con `supabase migration new`); nunca se edita una migración ya aplicada.
 - Antes de empezar una tarea: `git pull origin main`.
