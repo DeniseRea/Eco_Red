@@ -41,7 +41,7 @@ export function MapView({
     <div className={`overflow-hidden rounded-xl border border-line ${height}`}>
       <MapContainer center={[c.lat, c.lng]} zoom={zoom} scrollWheelZoom className="h-full w-full">
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         {layers && (

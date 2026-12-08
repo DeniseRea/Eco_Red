@@ -10,7 +10,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "db:push": "supabase db push --include-seed",
-    "db:types": "supabase gen types typescript --linked > src/lib/database.types.ts"
+    "db:types": "supabase gen types typescript --linked > src/lib/database.types.ts",
+    "test:flow": "node scripts/e2e-flow.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

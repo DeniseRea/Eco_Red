@@ -164,6 +164,7 @@ markSafety(alertId: string, status: SafetyStatus): Promise<void>
 listSafetyChecks(alertId: string): Promise<SafetyCheck[]>
 subscribeSafetyChecks(alertId: string, onChange: (s: SafetyCheck) => void): Unsubscribe
 countSectorResidents(sectorId: string): Promise<number>                // operador
+listSectorResidents(sectorId: string): Promise<Profile[]>              // operador: quién falta
 
 // brigada
 listVulnerableHouseholds(sectorId: string): Promise<Household[]>       // brigadista y operador
